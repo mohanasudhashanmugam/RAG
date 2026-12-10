@@ -28,6 +28,11 @@ from langchain_core.prompts import ChatPromptTemplate
 
 # Disable tokenizer parallelism warning on macOS
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+
+
 
 # 1. Load environment variables
 load_dotenv()
@@ -170,8 +175,8 @@ def build_reranking_retriever(vectorstore):
     if not all_splits:
         raise ValueError("No documents found in FAISS vectorstore.")
 
-    semantic_retriever = vectorstore.as_retriever(search_kwargs={"k": 15})
-    keyword_retriever = BM25Retriever.from_documents(all_splits, k=15)
+    semantic_retriever = vectorstore.as_retriever(search_kwargs={"k": 8})
+    keyword_retriever = BM25Retriever.from_documents(all_splits, k=8)
 
     ensemble_retriever = EnsembleRetriever(
         retrievers=[semantic_retriever, keyword_retriever],
@@ -180,7 +185,7 @@ def build_reranking_retriever(vectorstore):
 
     FlashrankRerank.model_rebuild()
     compressor = FlashrankRerank(
-        model="ms-marco-MiniLM-L-12-v2",
+        model="ms-marco-TinyBERT-L-2-v2",
         top_n=4
     )
 
