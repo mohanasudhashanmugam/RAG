@@ -142,7 +142,7 @@
             input.value = "";
             btn.disabled = true;
 
-            const loadingId = addMessage("Searching policy documents...", "bot");
+            const loadingBubble = addMessage("Searching policy documents...", "bot");
 
             try {
                 const res = await fetch("/ask", {
@@ -150,13 +150,16 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ query: query })
                 });
+                if (!res.ok) {
+                    throw new Error(`Server returned status ${res.status}`);
+                }
                 const data = await res.json();
 
-                document.getElementById(loadingId).remove();
+                loadingBubble.remove();
                 addMessage(data.final_answer, "bot", data.citations);
             } catch (err) {
-                document.getElementById(loadingId).remove();
-                addMessage("Error connecting to the server.", "bot");
+                loadingBubble.remove();
+                addMessage("Error connecting to the server. Please try again.", "bot");
             } finally {
                 btn.disabled = false;
                 input.focus();
@@ -166,8 +169,6 @@
         function addMessage(text, role, citations = []) {
             const chatBox = document.getElementById("chatBox");
             const div = document.createElement("div");
-            const id = "msg-" + Date.now();
-            div.id = id;
             div.className = `msg ${role}`;
             div.textContent = text;
 
@@ -186,7 +187,7 @@
 
             chatBox.appendChild(div);
             chatBox.scrollTop = chatBox.scrollHeight;
-            return id;
+            return div;
         }
     </script>
 </body>
